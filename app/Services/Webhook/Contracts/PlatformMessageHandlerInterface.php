@@ -15,6 +15,12 @@ interface PlatformMessageHandlerInterface
     public function parseMessage(string $pageId, array $messagingEvent): ?IncomingMessageData;
 
     /**
+     * Parse a single "messaging" entry that represents a template button
+     * the person tapped, or null if this event isn't a postback.
+     */
+    public function parsePostback(string $pageId, array $messagingEvent): ?IncomingMessageData;
+
+    /**
      * Parse a single "messaging" entry that represents a reaction
      * add/remove event, or null if this event isn't a reaction.
      */

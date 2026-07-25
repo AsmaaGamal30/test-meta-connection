@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\AuthorizesConversations;
 use App\Models\Conversation;
-use App\Models\SocialPage;
+use App\Repositories\Contracts\MessageTemplateRepositoryInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class ConversationController extends Controller
 {
+    use AuthorizesConversations;
+
+    public function __construct(private readonly MessageTemplateRepositoryInterface $templates) {}
+
     /**
      * List every conversation belonging to the authenticated user's pages.
      */
@@ -50,19 +55,10 @@ class ConversationController extends Controller
         $conversation->messages()->where('is_read', false)->update(['is_read' => true]);
         $conversation->update(['unread_count' => 0]);
 
-        return view('meta.messages.show', compact('conversation'));
-    }
+        // Only templates this platform actually accepts are offered, so the
+        // composer never presents a send that Meta would refuse.
+        $templates = $this->templates->usableOn($request->user(), $conversation->platform);
 
-    /**
-     * A conversation is only visible to the user who owns the page it belongs to.
-     */
-    private function authorizeConversation(Request $request, Conversation $conversation): void
-    {
-        $ownsPage = SocialPage::query()
-            ->whereKey($conversation->social_page_id)
-            ->where('user_id', $request->user()->id)
-            ->exists();
-
-        abort_unless($ownsPage, 403);
+        return view('meta.messages.show', compact('conversation', 'templates'));
     }
 }

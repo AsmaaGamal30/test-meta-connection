@@ -52,6 +52,11 @@ class User extends Authenticatable
         return $this->hasMany(SocialPage::class);
     }
 
+    public function messageTemplates(): HasMany
+    {
+        return $this->hasMany(MessageTemplate::class);
+    }
+
     public function conversations(): HasMany
     {
         return $this->hasManyThrough(Conversation::class, SocialPage::class);

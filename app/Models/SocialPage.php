@@ -16,6 +16,7 @@ class SocialPage extends Model
         'user_id',
         'platform',
         'page_id',
+        'parent_page_id',
         'name',
         'access_token',
         'is_active',
@@ -30,6 +31,23 @@ class SocialPage extends Model
     protected $hidden = [
         'access_token',
     ];
+
+    /**
+     * The node Meta's Send API is addressed by for this page.
+     *
+     * An Instagram account connected through Facebook Login is messaged via
+     * the Facebook Page that manages it — posting to the Instagram account
+     * itself is refused with "(#3) Application does not have the capability
+     * to make this API call", however complete the token's permissions are.
+     * Webhooks still identify the account by its own ID, which is why the two
+     * are stored separately.
+     */
+    public function messagingNodeId(): string
+    {
+        return $this->platform === SocialPlatform::Instagram
+            ? ($this->parent_page_id ?: $this->page_id)
+            : $this->page_id;
+    }
 
     public function user(): BelongsTo
     {

@@ -1,8 +1,12 @@
 <?php
 
 use App\Http\Controllers\ConversationController;
+use App\Http\Controllers\ConversationTemplateController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\MessageTemplateController;
 use App\Http\Controllers\PageConnectionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TemplatePreviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -28,6 +32,18 @@ Route::middleware('auth')->group(function () {
     Route::prefix('meta/messages')->name('meta.messages.')->group(function () {
         Route::get('/', [ConversationController::class, 'index'])->name('index');
         Route::get('/{conversation}', [ConversationController::class, 'show'])->name('show');
+        Route::post('/{conversation}/send', [MessageController::class, 'store'])->name('send');
+        Route::post('/{conversation}/send-template', [ConversationTemplateController::class, 'store'])->name('send-template');
+    });
+
+    Route::prefix('meta/templates')->name('meta.templates.')->group(function () {
+        Route::get('/', [MessageTemplateController::class, 'index'])->name('index');
+        Route::get('/create', [MessageTemplateController::class, 'create'])->name('create');
+        Route::post('/', [MessageTemplateController::class, 'store'])->name('store');
+        Route::post('/preview', TemplatePreviewController::class)->name('preview');
+        Route::get('/{messageTemplate}/edit', [MessageTemplateController::class, 'edit'])->name('edit');
+        Route::put('/{messageTemplate}', [MessageTemplateController::class, 'update'])->name('update');
+        Route::delete('/{messageTemplate}', [MessageTemplateController::class, 'destroy'])->name('destroy');
     });
 });
 

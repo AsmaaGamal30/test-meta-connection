@@ -17,6 +17,13 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // The app always runs behind a proxy that terminates TLS — a tunnel in
+        // development, a load balancer in production — and without this every
+        // generated URL comes back as http. On an https page the browser then
+        // refuses those requests as mixed content, which silently breaks
+        // anything the front end fetches.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'verify.meta.signature' => VerifyMetaWebhookSignature::class,
         ]);
