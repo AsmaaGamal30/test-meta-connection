@@ -14,7 +14,8 @@ class PageConnectionController extends Controller
 {
     public function __construct(
         private readonly MetaOAuthService $oauth
-    ) {}
+    ) {
+    }
 
     public function index(Request $request)
     {
@@ -22,7 +23,7 @@ class PageConnectionController extends Controller
             ->socialPages()
             ->withCount([
                 'conversations',
-                'messages as unread_messages_count' => fn ($query) => $query->where('is_read', false),
+                'messages as unread_messages_count' => fn($query) => $query->where('is_read', false),
             ])
             ->latest()
             ->get();
@@ -44,10 +45,10 @@ class PageConnectionController extends Controller
 
         if ($request->query('error')) {
             return redirect()->route('meta.pages.index')
-                ->with('error', 'Connection cancelled: '.$request->query('error_description', $request->query('error')));
+                ->with('error', 'Connection cancelled: ' . $request->query('error_description', $request->query('error')));
         }
 
-        if (! $expectedState || $request->query('state') !== $expectedState) {
+        if (!$expectedState || $request->query('state') !== $expectedState) {
             abort(419, 'Invalid OAuth state.');
         }
 
@@ -65,7 +66,7 @@ class PageConnectionController extends Controller
         foreach ($pages as $page) {
             $connected[] = $this->storePage($user, SocialPlatform::Facebook, $page['id'], $page['name'], $page['access_token']);
 
-            if (! $this->oauth->subscribePageToWebhooks($page['id'], $page['access_token'])) {
+            if (!$this->oauth->subscribePageToWebhooks($page['id'], $page['access_token'])) {
                 $unsubscribed[] = $page['name'];
             }
 
@@ -81,10 +82,10 @@ class PageConnectionController extends Controller
         }
 
         $redirect = redirect()->route('meta.pages.index')
-            ->with('status', count($connected).' page(s) connected successfully.');
+            ->with('status', count($connected) . ' page(s) connected successfully.');
 
         if ($unsubscribed !== []) {
-            $redirect->with('error', 'Could not subscribe to messages for: '.implode(', ', $unsubscribed).'. These pages will not receive incoming messages.');
+            $redirect->with('error', 'Could not subscribe to messages for: ' . implode(', ', $unsubscribed) . '. These pages will not receive incoming messages.');
         }
 
         return $redirect;

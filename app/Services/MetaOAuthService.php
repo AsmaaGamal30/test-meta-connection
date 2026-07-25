@@ -12,7 +12,7 @@ class MetaOAuthService
 
     public function __construct()
     {
-        $this->baseUrl = config('meta.graph_base_url').'/'.config('meta.graph_version');
+        $this->baseUrl = config('meta.graph_base_url') . '/' . config('meta.graph_version');
     }
 
     public function authorizationUrl(string $state): string
@@ -25,7 +25,7 @@ class MetaOAuthService
             'scope' => implode(',', config('meta.scopes')),
         ]);
 
-        return config('meta.oauth_dialog_url').'/'.config('meta.graph_version')."/dialog/oauth?{$params}";
+        return config('meta.oauth_dialog_url') . '/' . config('meta.graph_version') . "/dialog/oauth?{$params}";
     }
 
     public function exchangeCodeForUserToken(string $code): string
@@ -59,7 +59,7 @@ class MetaOAuthService
             'fields' => 'id,name,access_token,instagram_business_account{id,username}',
         ])->throw();
 
-        return collect($response->json('data'))->map(fn (array $page) => [
+        return collect($response->json('data'))->map(fn(array $page) => [
             'id' => $page['id'],
             'name' => $page['name'],
             'access_token' => $page['access_token'],
