@@ -10,6 +10,8 @@ final class IncomingMessageData
 {
     /**
      * @param  AttachmentData[]  $attachments
+     * @param  array<string, mixed>|null  $payload  the raw Meta detail worth keeping,
+     *                                              such as the button that was tapped
      */
     public function __construct(
         public readonly SocialPlatform $platform,
@@ -22,6 +24,8 @@ final class IncomingMessageData
         public readonly Carbon $sentAt,
         public readonly ?string $reaction = null,
         public readonly bool $isEcho = false,
+        public readonly ?array $payload = null,
+        public readonly ?MessageType $forcedType = null,
     ) {}
 
     /**
@@ -35,6 +39,10 @@ final class IncomingMessageData
 
     public function type(): MessageType
     {
+        if ($this->forcedType !== null) {
+            return $this->forcedType;
+        }
+
         $hasBody = filled($this->body);
         $hasAttachments = count($this->attachments) > 0;
 

@@ -19,6 +19,10 @@
                     <x-nav-link :href="route('meta.messages.index')" :active="request()->routeIs('meta.messages.*')">
                         {{ __('Messages') }}
                     </x-nav-link>
+
+                    <x-nav-link :href="route('meta.templates.index')" :active="request()->routeIs('meta.templates.*')">
+                        {{ __('Templates') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -77,6 +81,10 @@
 
             <x-responsive-nav-link :href="route('meta.messages.index')" :active="request()->routeIs('meta.messages.*')">
                 {{ __('Messages') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('meta.templates.index')" :active="request()->routeIs('meta.templates.*')">
+                {{ __('Templates') }}
             </x-responsive-nav-link>
         </div>
 

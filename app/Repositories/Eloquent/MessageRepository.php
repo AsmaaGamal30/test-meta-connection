@@ -3,10 +3,13 @@
 namespace App\Repositories\Eloquent;
 
 use App\DataTransferObjects\IncomingMessageData;
+use App\DataTransferObjects\OutgoingMessageData;
+use App\Enums\MessageStatus;
 use App\Jobs\DownloadMessageAttachment;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Repositories\Contracts\MessageRepositoryInterface;
+use AsmaaGamal\MetaMessaging\Responses\MessageResponse;
 use Illuminate\Support\Facades\DB;
 
 class MessageRepository implements MessageRepositoryInterface
@@ -35,6 +38,7 @@ class MessageRepository implements MessageRepositoryInterface
                 'receiver_name' => $this->resolveNameFor($conversation, $data->receiverId),
                 'type' => $data->type(),
                 'body' => $data->body,
+                'payload' => $data->payload,
                 'reaction' => $data->reaction,
                 'is_read' => $data->isEcho,
                 'sent_at' => $data->sentAt,
@@ -49,6 +53,54 @@ class MessageRepository implements MessageRepositoryInterface
                 // Meta's CDN links expire — pull the file into our own
                 // storage in the background rather than blocking the webhook.
                 DownloadMessageAttachment::dispatch($stored->id);
+            }
+
+            return $message->load('attachments');
+        });
+    }
+
+    public function createOutgoing(
+        Conversation $conversation,
+        OutgoingMessageData $data,
+        array $payload,
+        MessageResponse $response,
+    ): Message {
+        return DB::transaction(function () use ($conversation, $data, $payload, $response) {
+            $page = $conversation->socialPage;
+
+            $message = Message::query()->create([
+                'conversation_id' => $conversation->id,
+                'social_page_id' => $conversation->social_page_id,
+                'platform' => $conversation->platform,
+                // A rejected send never gets a mid; the echo webhook for an
+                // accepted one carries this same mid and is deduplicated by it.
+                'mid' => $response->messageId(),
+                'sender_id' => $page->page_id,
+                'sender_name' => $page->name,
+                'receiver_id' => $conversation->participant_id,
+                'receiver_name' => $conversation->participant_name,
+                'type' => $data->type,
+                'status' => $response->failed() ? MessageStatus::Failed : MessageStatus::Sent,
+                'body' => $data->body,
+                'template_type' => $data->templateType,
+                'payload' => $payload,
+                'error_message' => $response->error()?->summary(),
+                'is_read' => true,
+                'sent_at' => now(),
+            ]);
+
+            if ($data->hasAttachment()) {
+                $message->attachments()->create([
+                    'type' => $data->attachmentType,
+                    'original_url' => $data->attachmentUrl,
+                    // We uploaded the file ourselves, so there is nothing to
+                    // pull back down from Meta's CDN later.
+                    'path' => $data->attachmentPath,
+                    'disk' => $data->attachmentDisk,
+                    'mime_type' => $data->attachmentMimeType,
+                    'size' => $data->attachmentSize,
+                    'is_downloaded' => true,
+                ]);
             }
 
             return $message->load('attachments');

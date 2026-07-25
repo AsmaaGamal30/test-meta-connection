@@ -63,9 +63,18 @@ class MessageIngestionService
     {
         $message = $this->messages->applyReaction($data->mid, $data->reaction);
 
-        if ($message) {
-            MessageReactionUpdated::dispatch($message);
+        if (! $message) {
+            // The reaction targets a message we never stored — usually one
+            // sent before the page was connected.
+            Log::warning('Received a reaction for an unknown message', [
+                'mid' => $data->mid,
+                'reaction' => $data->reaction,
+            ]);
+
+            return;
         }
+
+        MessageReactionUpdated::dispatch($message);
     }
 
     private function resolvePage(SocialPlatform $platform, string $pageId): ?SocialPage
