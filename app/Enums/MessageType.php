@@ -1,0 +1,16 @@
+<?php
+
+namespace App\Enums;
+
+enum MessageType: string
+{
+    case Text = 'text';
+    case Image = 'image';
+    case Video = 'video';
+    case Audio = 'audio';
+    case File = 'file';
+    case Mixed = 'mixed';       // text + attachments together
+
+    case Template = 'template';
+    case Unsupported = 'unsupported';
+}
