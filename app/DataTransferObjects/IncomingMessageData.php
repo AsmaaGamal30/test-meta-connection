@@ -21,7 +21,16 @@ final class IncomingMessageData
         public readonly array $attachments,
         public readonly Carbon $sentAt,
         public readonly ?string $reaction = null,
-    ) {
+        public readonly bool $isEcho = false,
+    ) {}
+
+    /**
+     * The person on the other side of the conversation. On an echo (a
+     * message the page itself sent) that is the recipient, not the sender.
+     */
+    public function participantId(): string
+    {
+        return $this->isEcho ? $this->receiverId : $this->senderId;
     }
 
     public function type(): MessageType

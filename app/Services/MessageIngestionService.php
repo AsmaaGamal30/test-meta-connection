@@ -17,8 +17,8 @@ class MessageIngestionService
     public function __construct(
         private readonly ConversationRepositoryInterface $conversations,
         private readonly MessageRepositoryInterface $messages,
-    ) {
-    }
+        private readonly MetaProfileService $profiles,
+    ) {}
 
     public function ingestMessage(IncomingMessageData $data): void
     {
@@ -30,7 +30,7 @@ class MessageIngestionService
 
         $page = $this->resolvePage($data->platform, $data->pageId);
 
-        if (!$page) {
+        if (! $page) {
             Log::warning('Received message for unknown/inactive page', [
                 'platform' => $data->platform->value,
                 'page_id' => $data->pageId,
@@ -39,15 +39,22 @@ class MessageIngestionService
             return;
         }
 
+        $participantId = $data->participantId();
+
         $conversation = $this->conversations->firstOrCreateForParticipant(
             page: $page,
-            participantId: $data->senderId,
+            participantId: $participantId,
+            participantName: $this->profiles->resolveParticipantName($page, $participantId),
         );
 
         $message = $this->messages->createFromIncoming($conversation, $data);
 
         $this->conversations->touchLastMessageAt($conversation, $data->sentAt);
-        $this->conversations->incrementUnread($conversation);
+
+        // Messages the page sent itself are already "read" by definition.
+        if (! $data->isEcho) {
+            $this->conversations->incrementUnread($conversation);
+        }
 
         MessageReceived::dispatch($message);
     }

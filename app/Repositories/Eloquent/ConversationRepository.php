@@ -28,6 +28,8 @@ class ConversationRepository implements ConversationRepositoryInterface
             $conversation->update(['participant_name' => $participantName]);
         }
 
+        $conversation->setRelation('socialPage', $page);
+
         return $conversation;
     }
 

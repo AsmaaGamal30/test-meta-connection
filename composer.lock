@@ -4,8 +4,84 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cecbad28605f08e11a98d1b20ac4032a",
+    "content-hash": "f6c07b2a91ba86c2dce5b14627bf9e8d",
     "packages": [
+        {
+            "name": "asmaa-gamal/laravel-meta-messaging",
+            "version": "v1.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/AsmaaGamal30/laravel-meta-messaging.git",
+                "reference": "1edc2a7c88848267e3f333c2d6995f78c56108f9"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/AsmaaGamal30/laravel-meta-messaging/zipball/1edc2a7c88848267e3f333c2d6995f78c56108f9",
+                "reference": "1edc2a7c88848267e3f333c2d6995f78c56108f9",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/http": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.18",
+                "mockery/mockery": "^1.6",
+                "orchestra/testbench": "^10.0|^11.0",
+                "pestphp/pest": "^3.0|^4.0",
+                "phpstan/phpstan": "^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "aliases": {
+                        "Meta": "AsmaaGamal\\MetaMessaging\\Facades\\Meta"
+                    },
+                    "providers": [
+                        "AsmaaGamal\\MetaMessaging\\MetaMessagingServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AsmaaGamal\\MetaMessaging\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Asmaa Gamal",
+                    "email": "asmagamal311@gmail.com",
+                    "homepage": "https://github.com/AsmaaGamal30",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Send Facebook Messenger and Instagram messages from Laravel — every message type, with pre-flight validation and clear, structured errors.",
+            "homepage": "https://github.com/AsmaaGamal30/laravel-meta-messaging",
+            "keywords": [
+                "Messenger",
+                "chatbot",
+                "facebook",
+                "graph-api",
+                "instagram",
+                "laravel",
+                "messaging",
+                "meta",
+                "send-api"
+            ],
+            "support": {
+                "docs": "https://github.com/AsmaaGamal30/laravel-meta-messaging/tree/main/docs",
+                "email": "asmagamal311@gmail.com",
+                "issues": "https://github.com/AsmaaGamal30/laravel-meta-messaging/issues",
+                "source": "https://github.com/AsmaaGamal30/laravel-meta-messaging"
+            },
+            "time": "2026-07-25T01:07:03+00:00"
+        },
         {
             "name": "brick/math",
             "version": "0.18.0",
@@ -6781,6 +6857,67 @@
             "time": "2026-07-17T14:28:57+00:00"
         },
         {
+            "name": "laravel/breeze",
+            "version": "v2.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/laravel/breeze.git",
+                "reference": "4f20e7b2cc8d25daa85d8647241a89c8e0930305"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/laravel/breeze/zipball/4f20e7b2cc8d25daa85d8647241a89c8e0930305",
+                "reference": "4f20e7b2cc8d25daa85d8647241a89c8e0930305",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/console": "^11.0|^12.0|^13.0",
+                "illuminate/filesystem": "^11.0|^12.0|^13.0",
+                "illuminate/support": "^11.0|^12.0|^13.0",
+                "illuminate/validation": "^11.0|^12.0|^13.0",
+                "php": "^8.2.0",
+                "symfony/console": "^7.0|^8.0"
+            },
+            "require-dev": {
+                "laravel/framework": "^11.0|^12.0|^13.0",
+                "orchestra/testbench-core": "^9.0|^10.0|^11.0",
+                "phpstan/phpstan": "^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Laravel\\Breeze\\BreezeServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Laravel\\Breeze\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Taylor Otwell",
+                    "email": "taylor@laravel.com"
+                }
+            ],
+            "description": "Minimal Laravel authentication scaffolding with Blade and Tailwind.",
+            "keywords": [
+                "auth",
+                "laravel"
+            ],
+            "support": {
+                "issues": "https://github.com/laravel/breeze/issues",
+                "source": "https://github.com/laravel/breeze"
+            },
+            "time": "2026-05-14T16:54:25+00:00"
+        },
+        {
             "name": "laravel/mcp",
             "version": "v0.9.1",
             "source": {
@@ -9913,5 +10050,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }
