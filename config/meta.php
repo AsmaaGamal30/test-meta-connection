@@ -44,9 +44,39 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Webhook Subscriptions
+    |--------------------------------------------------------------------------
+    |
+    | Fields the app subscribes to on each connected Page. Instagram messaging
+    | is delivered through the Page linked to the Instagram business account,
+    | so a single Page subscription covers both platforms.
+    |
+    */
+
+    'page_subscribed_fields' => [
+        'messages',
+        'message_echoes',
+        'message_reactions',
+        'messaging_postbacks',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Participant profile cache
+    |--------------------------------------------------------------------------
+    |
+    | How long (in seconds) a participant's resolved display name is cached
+    | before we ask the Graph API for it again.
+    |
+    */
+
+    'profile_cache_ttl' => env('META_PROFILE_CACHE_TTL', 86400),
+
+    /*
+    |--------------------------------------------------------------------------
     | Attachment storage
     |--------------------------------------------------------------------------
     */
-    'attachments_disk' => env('META_ATTACHMENTS_DISK', 'public'),
+    'attachments_disk' => env('META_ATTACHMENTS_DISK') ?: 'public',
     'attachments_path' => 'meta-messages',
 ];

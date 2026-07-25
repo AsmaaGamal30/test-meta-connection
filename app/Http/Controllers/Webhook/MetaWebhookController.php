@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Webhook;
 
 use App\Enums\SocialPlatform;
+use App\Http\Controllers\Controller;
 use App\Jobs\ProcessMetaWebhookEvent;
 use App\Models\WebhookEvent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
-use App\Http\Controllers\Controller;
 
 class MetaWebhookController extends Controller
 {
@@ -25,10 +25,10 @@ class MetaWebhookController extends Controller
         return response('Forbidden', 403);
     }
 
-
     public function handle(Request $request)
     {
         $payload = $request->all();
+        Log::info('Received Meta webhook payload', ['payload' => $payload]);
 
         $log = WebhookEvent::create([
             'platform' => $payload['object'] ?? null,

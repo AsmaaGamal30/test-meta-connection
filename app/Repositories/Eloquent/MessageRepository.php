@@ -30,15 +30,13 @@ class MessageRepository implements MessageRepositoryInterface
                 'platform' => $data->platform,
                 'mid' => $data->mid,
                 'sender_id' => $data->senderId,
-                'sender_name' => $conversation->participant_id === $data->senderId
-                    ? $conversation->participant_name
-                    : null,
+                'sender_name' => $this->resolveNameFor($conversation, $data->senderId),
                 'receiver_id' => $data->receiverId,
-                'receiver_name' => null,
+                'receiver_name' => $this->resolveNameFor($conversation, $data->receiverId),
                 'type' => $data->type(),
                 'body' => $data->body,
                 'reaction' => $data->reaction,
-                'is_read' => false,
+                'is_read' => $data->isEcho,
                 'sent_at' => $data->sentAt,
             ]);
 
@@ -55,6 +53,17 @@ class MessageRepository implements MessageRepositoryInterface
 
             return $message->load('attachments');
         });
+    }
+
+    /**
+     * A message always runs between the conversation participant and the
+     * page itself, so either side's name is known without another API call.
+     */
+    private function resolveNameFor(Conversation $conversation, string $participantOrPageId): ?string
+    {
+        return $conversation->participant_id === $participantOrPageId
+            ? $conversation->participant_name
+            : $conversation->socialPage->name;
     }
 
     public function applyReaction(string $mid, ?string $reaction): ?Message

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class MetaOAuthService
 {
@@ -13,7 +14,6 @@ class MetaOAuthService
     {
         $this->baseUrl = config('meta.graph_base_url') . '/' . config('meta.graph_version');
     }
-
 
     public function authorizationUrl(string $state): string
     {
@@ -27,7 +27,6 @@ class MetaOAuthService
 
         return config('meta.oauth_dialog_url') . '/' . config('meta.graph_version') . "/dialog/oauth?{$params}";
     }
-
 
     public function exchangeCodeForUserToken(string $code): string
     {
@@ -53,7 +52,6 @@ class MetaOAuthService
         return $response->json('access_token');
     }
 
-
     public function getManagedPages(string $longLivedUserToken): Collection
     {
         $response = Http::get("{$this->baseUrl}/me/accounts", [
@@ -78,9 +76,19 @@ class MetaOAuthService
     {
         $response = Http::post("{$this->baseUrl}/{$pageId}/subscribed_apps", [
             'access_token' => $pageAccessToken,
-            'subscribed_fields' => 'messages,message_reactions',
+            'subscribed_fields' => implode(',', config('meta.page_subscribed_fields')),
         ]);
 
-        return $response->successful() && $response->json('success') === true;
+        if ($response->successful() && $response->json('success') === true) {
+            return true;
+        }
+
+        Log::error('Failed to subscribe page to Meta webhooks', [
+            'page_id' => $pageId,
+            'status' => $response->status(),
+            'error' => $response->json('error.message') ?? $response->body(),
+        ]);
+
+        return false;
     }
 }

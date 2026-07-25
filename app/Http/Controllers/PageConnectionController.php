@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\SocialPlatform;
 use App\Models\SocialPage;
+use App\Models\User;
 use App\Services\MetaOAuthService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,14 +17,19 @@ class PageConnectionController extends Controller
     ) {
     }
 
-
-    public function index()
+    public function index(Request $request)
     {
-        $pages = SocialPage::query()->latest()->get();
+        $pages = $request->user()
+            ->socialPages()
+            ->withCount([
+                'conversations',
+                'messages as unread_messages_count' => fn($query) => $query->where('is_read', false),
+            ])
+            ->latest()
+            ->get();
 
         return view('meta.pages.index', compact('pages'));
     }
-
 
     public function connect(Request $request): RedirectResponse
     {
@@ -32,7 +38,6 @@ class PageConnectionController extends Controller
 
         return redirect()->away($this->oauth->authorizationUrl($state));
     }
-
 
     public function callback(Request $request): RedirectResponse
     {
@@ -54,14 +59,20 @@ class PageConnectionController extends Controller
         $pages = $this->oauth->getManagedPages($longLivedToken);
 
         $connected = [];
+        $unsubscribed = [];
+
+        $user = $request->user();
 
         foreach ($pages as $page) {
-            $connected[] = $this->storePage(SocialPlatform::Facebook, $page['id'], $page['name'], $page['access_token']);
+            $connected[] = $this->storePage($user, SocialPlatform::Facebook, $page['id'], $page['name'], $page['access_token']);
 
-            $this->oauth->subscribePageToWebhooks($page['id'], $page['access_token']);
+            if (!$this->oauth->subscribePageToWebhooks($page['id'], $page['access_token'])) {
+                $unsubscribed[] = $page['name'];
+            }
 
             if ($page['instagram']) {
                 $connected[] = $this->storePage(
+                    $user,
                     SocialPlatform::Instagram,
                     $page['instagram']['id'],
                     $page['instagram']['username'] ?? $page['name'],
@@ -70,21 +81,29 @@ class PageConnectionController extends Controller
             }
         }
 
-        return redirect()->route('meta.pages.index')
+        $redirect = redirect()->route('meta.pages.index')
             ->with('status', count($connected) . ' page(s) connected successfully.');
+
+        if ($unsubscribed !== []) {
+            $redirect->with('error', 'Could not subscribe to messages for: ' . implode(', ', $unsubscribed) . '. These pages will not receive incoming messages.');
+        }
+
+        return $redirect;
     }
 
-    public function destroy(SocialPage $socialPage): RedirectResponse
+    public function destroy(Request $request, SocialPage $socialPage): RedirectResponse
     {
+        abort_unless($socialPage->user_id === $request->user()->id, 403);
+
         $socialPage->update(['is_active' => false]);
 
         return redirect()->route('meta.pages.index')->with('status', 'Page disconnected.');
     }
 
-    private function storePage(SocialPlatform $platform, string $pageId, ?string $name, string $accessToken): SocialPage
+    private function storePage(User $user, SocialPlatform $platform, string $pageId, ?string $name, string $accessToken): SocialPage
     {
         return SocialPage::updateOrCreate(
-            ['platform' => $platform, 'page_id' => $pageId],
+            ['user_id' => $user->id, 'platform' => $platform, 'page_id' => $pageId],
             ['name' => $name, 'access_token' => $accessToken, 'is_active' => true],
         );
     }
