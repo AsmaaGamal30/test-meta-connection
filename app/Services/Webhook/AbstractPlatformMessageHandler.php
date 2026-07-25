@@ -21,12 +21,6 @@ abstract class AbstractPlatformMessageHandler implements PlatformMessageHandlerI
             return null;
         }
 
-        // Ignore echoes of messages our own page sent (Meta re-delivers
-        // your own outgoing messages if "message_echoes" is subscribed).
-        if (! empty($message['is_echo'])) {
-            return null;
-        }
-
         // Ignore deletions / other non-content message updates.
         if (empty($message['text']) && empty($message['attachments'])) {
             return null;
@@ -48,6 +42,9 @@ abstract class AbstractPlatformMessageHandler implements PlatformMessageHandlerI
             sentAt: isset($event['timestamp'])
                 ? Carbon::createFromTimestampMs($event['timestamp'])
                 : now(),
+            // Meta re-delivers the page's own outgoing messages as echoes,
+            // which is how messages sent from the Page inbox reach us.
+            isEcho: (bool) ($message['is_echo'] ?? false),
         );
     }
 

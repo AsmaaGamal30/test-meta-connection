@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\SocialPlatform;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SocialPage extends Model
@@ -12,6 +13,7 @@ class SocialPage extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'platform',
         'page_id',
         'name',
@@ -28,6 +30,11 @@ class SocialPage extends Model
     protected $hidden = [
         'access_token',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function conversations(): HasMany
     {
